@@ -26,3 +26,5 @@ The integration is read-only and needs no credentials. It uses public endpoints 
 pytest
 ruff check .
 ```
+
+See [versioning and CI documentation](docs/versioning.md) for release conventions and the GitHub validation workflows.

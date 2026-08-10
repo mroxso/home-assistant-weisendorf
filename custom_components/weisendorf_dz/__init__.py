@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import WeisendorfDzApi
-from .const import DOMAIN, PLATFORMS
+from .const import PLATFORMS
 from .coordinator import WeisendorfDzCoordinator
 
 type WeisendorfDzConfigEntry = ConfigEntry[WeisendorfDzCoordinator]
