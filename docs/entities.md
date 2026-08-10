@@ -15,6 +15,8 @@ Each discovered frequency-counter location becomes a Home Assistant device. The 
 
 Every value is the count of crossings over the last hour, not a lifetime meter. Its attributes include the source datapoint title, aggregation rule, and source timestamp.
 
+Each counter and weather-station device also has one **Map location** device-tracker entity. These fixed markers use the source coordinates published by the DZ and appear in Home Assistant's Map dashboard. Counter markers expose `crossings_last_hour`; weather markers expose `temperature_c`.
+
 ## Weather station
 
 Each discovered public weather station becomes a device with these measurement entities:

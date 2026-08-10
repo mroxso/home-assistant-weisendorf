@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 DOMAIN = "weisendorf_dz"
-PLATFORMS = ["sensor", "binary_sensor"]
+PLATFORMS = ["sensor", "binary_sensor", "device_tracker"]
 
 DZ_BASE_URL = "https://dz.weisendorf.de"
 GRAFANA_URL = "https://dashboard-public.sds.community/api/ds/query"

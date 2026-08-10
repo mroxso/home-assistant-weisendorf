@@ -8,6 +8,8 @@ The HACS integration icon uses the official Markt Weisendorf crest, supplied by 
 
 It provides the public frequency counters as Home Assistant sensors: pedestrian, bicycle, car, truck, bus, and motorcycle crossings for every active location and direction. It also creates practical weather-station entities for temperature, humidity, air pressure, precipitation rate, wind, and dew point.
 
+Every public counter and weather station is also available as a fixed map marker in Home Assistant's Map dashboard.
+
 ## Install with HACS
 
 Click the button above, choose **Download**, restart Home Assistant, then go to **Settings → Devices & services → Add integration** and select **Weisendorf Digital Twin**.

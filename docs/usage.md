@@ -11,6 +11,20 @@ No URL, token, or credentials are required.
 
 The Home Assistant installation must have a configured home location. The integration automatically uses those coordinates for the flood, heavy-rain, and municipal heat-plan context; it never presents a second location field.
 
+## Map dashboard
+
+Open Home Assistant's **Map** dashboard to see the public DZ counter and weather-station locations. They are fixed `device_tracker` markers and can also be selected explicitly in a custom Map card. Use the entity picker to add the **Map location** entity from each DZ device.
+
+```yaml
+type: map
+title: Weisendorf – öffentliche Sensoren
+auto_fit: true
+entities:
+  - device_tracker.weisendorf_uehlfelder_weg_b_west_ost
+  - device_tracker.weisendorf_winterdienst_wetterstation
+  - zone.home
+```
+
 ## Refresh behaviour
 
 Measurements update every five minutes. Counter values refer to the preceding 60 minutes. Sensor discovery happens on integration startup and at most once per 24 hours; reload the integration to immediately pick up a newly published location.
