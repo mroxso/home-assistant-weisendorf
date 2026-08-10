@@ -1,0 +1,37 @@
+"""Data update coordinator for Weisendorf Digital Twin."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import logging
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .api import DzSensor, WeisendorfDzApi, WeisendorfDzApiError
+from .const import DISCOVERY_INTERVAL, DOMAIN, UPDATE_INTERVAL
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class WeisendorfDzCoordinator(DataUpdateCoordinator[dict]):
+    """Coordinate public DZ discovery and telemetry updates."""
+
+    def __init__(self, hass: HomeAssistant, api: WeisendorfDzApi) -> None:
+        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=UPDATE_INTERVAL)
+        self.api = api
+        self.sensors: list[DzSensor] = []
+        self._last_discovery: datetime | None = None
+
+    async def _async_update_data(self) -> dict:
+        try:
+            now = datetime.now(timezone.utc)
+            if not self.sensors or not self._last_discovery or now - self._last_discovery > DISCOVERY_INTERVAL:
+                self.sensors = await self.api.async_discover_sensors()
+                self._last_discovery = now
+            return await self.api.async_fetch_measurements(self.sensors)
+        except WeisendorfDzApiError as err:
+            if not self.sensors:
+                raise ConfigEntryNotReady(str(err)) from err
+            raise UpdateFailed(str(err)) from err

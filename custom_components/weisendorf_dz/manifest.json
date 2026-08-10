@@ -1,0 +1,11 @@
+{
+  "domain": "weisendorf_dz",
+  "name": "Weisendorf Digital Twin",
+  "codeowners": ["@mroxso"],
+  "config_flow": true,
+  "documentation": "https://github.com/mroxso/home-assistant-weisendorf",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mroxso/home-assistant-weisendorf/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
