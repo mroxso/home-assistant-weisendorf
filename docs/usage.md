@@ -9,9 +9,13 @@
 
 No URL, token, or credentials are required.
 
+The Home Assistant installation must have a configured home location. The integration automatically uses those coordinates for the flood, heavy-rain, and municipal heat-plan context; it never presents a second location field.
+
 ## Refresh behaviour
 
 Measurements update every five minutes. Counter values refer to the preceding 60 minutes. Sensor discovery happens on integration startup and at most once per 24 hours; reload the integration to immediately pick up a newly published location.
+
+Flood, heavy-rain, and heat-plan context is fetched once at setup and then at most once every 24 hours. These are stable planning data, not live warnings.
 
 ## Troubleshooting
 
@@ -19,6 +23,8 @@ Measurements update every five minutes. Counter values refer to the preceding 60
 - **An entity is unavailable:** Its sensor may have not reported during the relevant window, or the public service may be temporarily unavailable. The source timestamp shows when data was last seen.
 - **A counter is zero:** Zero is a valid count for the previous hour; unavailable is represented as `unknown`, not zero.
 - **A new public sensor is missing:** Reload the integration after it appears in the DZ map.
+- **Risk entity is off:** This means the configured Home Assistant location does not intersect the queried public map layer. It is not a live safety guarantee.
+- **Heat-plan area is unknown:** The configured location is outside the published heat-plan polygons, or the public source has changed.
 
 ## Support boundary
 

@@ -122,13 +122,13 @@ class WeisendorfDzSensor(CoordinatorEntity[WeisendorfDzCoordinator], SensorEntit
     @property
     def native_value(self):
         """Return the latest weather reading or the counter total for the last hour."""
-        data = self.coordinator.data.get((self._sensor.uid, self.entity_description.source_metric))
+        data = self.coordinator.data["measurements"].get((self._sensor.uid, self.entity_description.source_metric))
         return None if data is None else data.get("Value", data.get("Event_Value"))
 
     @property
     def extra_state_attributes(self):
         """Expose source timestamp and counter aggregation period."""
-        data = self.coordinator.data.get((self._sensor.uid, self.entity_description.source_metric))
+        data = self.coordinator.data["measurements"].get((self._sensor.uid, self.entity_description.source_metric))
         if not data:
             return None
         timestamp = data.get("LastSeen", data.get("Event_DateTimeUTC"))

@@ -40,3 +40,15 @@ This intentionally corrects a dashboard presentation issue: some source dashboar
 ## Availability and privacy
 
 Both endpoints are public, cloud-hosted services and may change without a formal versioning guarantee. The integration sends no personal data or credentials and is strictly read-only. It exposes only aggregate classifications (people/vehicle type and direction), never video or identity data.
+
+## Home location context sources
+
+The DZ embeds these official Bavaria LfU services, which the integration queries directly at Home Assistant's configured latitude/longitude:
+
+| Context entity | Endpoint/layer | Refresh |
+| --- | --- | --- |
+| HQ100 / extreme flood hazard | `hwrk/ueberschwemmungsgebiete`: `hwgf_hq100`, `hwgf_hqextrem` | 24 hours |
+| Heavy-rain flow path / depression | `wasser/oberflaechenabfluss`: `fliesswege`, `senken_aufstau` | 24 hours |
+| Heat-plan zone and public target data | DZ `datasource-data/kwp/potenzial_2045.json` | 24 hours |
+
+Flood and heavy-rain status use a standard WMS `GetFeatureInfo` request around the configured point. Heat-plan zone selection uses the containing public GeoJSON polygon. No address, coordinates, or location history leaves Home Assistant beyond the point sent to the relevant public LfU service.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+from xml.etree import ElementTree
 
 import aiohttp
 
@@ -11,9 +12,12 @@ from .const import (
     COUNTER_DESCRIPTION,
     COUNTER_METRICS,
     DZ_BASE_URL,
+    FLOOD_WMS_URL,
     GRAFANA_DATABASE,
     GRAFANA_DATASOURCE_UID,
     GRAFANA_URL,
+    HEAT_PLAN_URL,
+    HEAVY_RAIN_WMS_URL,
     TENANT_UID,
     WEATHER_DESCRIPTION,
     WEATHER_METRICS,
@@ -107,6 +111,87 @@ class WeisendorfDzApi:
                     metric = str(item.pop("Metric"))
                     measurements[(sensor, metric)] = item
         return measurements
+
+    async def async_fetch_location_context(self, latitude: float, longitude: float) -> dict[str, Any]:
+        """Return public flood, heavy-rain, and heat-plan context for one point."""
+        flood_layers = {
+            "flood_hq100": "hwgf_hq100",
+            "flood_hq_extreme": "hwgf_hqextrem",
+        }
+        rain_layers = {
+            "heavy_rain_flow_path": "fliesswege",
+            "heavy_rain_depression": "senken_aufstau",
+        }
+        context: dict[str, Any] = {}
+        for key, layer in flood_layers.items():
+            context[key] = await self._async_wms_intersects(FLOOD_WMS_URL, layer, latitude, longitude)
+        for key, layer in rain_layers.items():
+            context[key] = await self._async_wms_intersects(HEAVY_RAIN_WMS_URL, layer, latitude, longitude)
+
+        heat_plan = await self._async_get_json(HEAT_PLAN_URL, {})
+        context["heat_plan"] = self._heat_plan_at_point(heat_plan, longitude, latitude)
+        return context
+
+    async def _async_wms_intersects(self, url: str, layer: str, latitude: float, longitude: float) -> bool:
+        """Use WMS GetFeatureInfo to determine whether a point intersects a layer."""
+        delta = 0.0001
+        params = {
+            "SERVICE": "WMS",
+            "VERSION": "1.1.1",
+            "REQUEST": "GetFeatureInfo",
+            "LAYERS": layer,
+            "QUERY_LAYERS": layer,
+            "STYLES": "",
+            "SRS": "EPSG:4326",
+            "BBOX": f"{longitude - delta},{latitude - delta},{longitude + delta},{latitude + delta}",
+            "WIDTH": "101",
+            "HEIGHT": "101",
+            "X": "50",
+            "Y": "50",
+            "FEATURE_COUNT": "10",
+        }
+        try:
+            async with self._session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=20)) as response:
+                response.raise_for_status()
+                root = ElementTree.fromstring(await response.text())
+        except (aiohttp.ClientError, TimeoutError, ValueError, ElementTree.ParseError) as err:
+            raise WeisendorfDzApiError(f"Could not query {layer}: {err}") from err
+        if root.tag.endswith("ServiceExceptionReport"):
+            raise WeisendorfDzApiError(f"WMS error while querying {layer}")
+        return len(root) > 0
+
+    @classmethod
+    def _heat_plan_at_point(cls, payload: dict[str, Any], longitude: float, latitude: float) -> dict[str, Any] | None:
+        """Find the public heat-plan polygon containing the point."""
+        for feature in payload.get("features", []):
+            geometry = feature.get("geometry", {})
+            if cls._geometry_contains(geometry, longitude, latitude):
+                return dict(feature.get("properties", {}))
+        return None
+
+    @classmethod
+    def _geometry_contains(cls, geometry: dict[str, Any], longitude: float, latitude: float) -> bool:
+        """Return whether a WGS84 GeoJSON polygon or multipolygon contains a point."""
+        coordinates = geometry.get("coordinates", [])
+        if geometry.get("type") == "Polygon":
+            return cls._polygon_contains(coordinates, longitude, latitude)
+        if geometry.get("type") == "MultiPolygon":
+            return any(cls._polygon_contains(polygon, longitude, latitude) for polygon in coordinates)
+        return False
+
+    @staticmethod
+    def _polygon_contains(rings: list[list[list[float]]], longitude: float, latitude: float) -> bool:
+        """Use ray casting for the exterior ring and exclude interior holes."""
+        def contains_ring(ring: list[list[float]]) -> bool:
+            inside = False
+            for previous, current in zip(ring, ring[1:] + ring[:1], strict=False):
+                x1, y1 = previous
+                x2, y2 = current
+                if (y1 > latitude) != (y2 > latitude) and longitude < (x2 - x1) * (latitude - y1) / (y2 - y1) + x1:
+                    inside = not inside
+            return inside
+
+        return bool(rings) and contains_ring(rings[0]) and not any(contains_ring(ring) for ring in rings[1:])
 
     @staticmethod
     def _quote(values: tuple[str, ...] | list[str]) -> str:

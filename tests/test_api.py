@@ -25,3 +25,16 @@ def test_discovered_sensor_model() -> None:
     sensor = DzSensor(uid="15-734", name="Uehlfelder Weg B~West~Ost", kind="counter", latitude=49.6, longitude=10.8)
     assert sensor.uid == "15-734"
     assert sensor.kind == "counter"
+
+
+def test_heat_plan_polygon_contains_point_and_excludes_hole() -> None:
+    """Heat-plan selection uses GeoJSON geometry, including interior holes."""
+    geometry = {
+        "type": "Polygon",
+        "coordinates": [
+            [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]],
+            [[3, 3], [7, 3], [7, 7], [3, 7], [3, 3]],
+        ],
+    }
+    assert WeisendorfDzApi._geometry_contains(geometry, 1, 1)
+    assert not WeisendorfDzApi._geometry_contains(geometry, 5, 5)

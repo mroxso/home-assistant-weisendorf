@@ -26,3 +26,13 @@ Each discovered public weather station becomes a device with these measurement e
 - Wind speed (`km/h`) and wind direction (`°`)
 
 Only public data with clear Home Assistant semantics is created. Map-only layers, planning data, business listings, and protected infrastructure are deliberately excluded.
+
+## Home location context
+
+The integration also creates entities for Home Assistant's configured home location. It never asks for, stores, or duplicates coordinates. Location context is refreshed at most once every 24 hours:
+
+- **HQ100 flood hazard** and **Extreme flood hazard** are on when the configured home point intersects the respective public Bayerisches Landesamt für Umwelt (LfU) hazard polygon.
+- **Heavy-rain flow path** and **Heavy-rain depression** are on when the point intersects the LfU's topographic advisory layers.
+- **Municipal heat plan area** contains the public 2045 heat-plan zone at that point. Its attributes expose the public area-level energy demand, CO₂, energy mix, current inventory, dominant use, and planning category.
+
+These are static planning/hazard indicators, not live event warnings. In particular, the LfU's heavy-rain map is a topographic advisory product and must not be interpreted as a property- or building-specific inundation forecast.
