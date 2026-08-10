@@ -4,6 +4,8 @@
 
 Home Assistant integration for the public, live data behind the [Digitaler Zwilling Markt Weisendorf](https://dz.weisendorf.de/#/).
 
+The HACS integration icon uses the official Markt Weisendorf crest, supplied by the municipality on its public website.
+
 It provides the public frequency counters as Home Assistant sensors: pedestrian, bicycle, car, truck, bus, and motorcycle crossings for every active location and direction. It also creates practical weather-station entities for temperature, humidity, air pressure, precipitation rate, wind, and dew point.
 
 ## Install with HACS
