@@ -26,6 +26,8 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest -q
+        env:
+          PYTHONPATH: ${{ github.workspace }}
 
   hacs:
     name: HACS validation
